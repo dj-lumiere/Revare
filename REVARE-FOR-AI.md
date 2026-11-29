@@ -1250,6 +1250,9 @@ A member routine written outside a generic type names its parameters on the rece
     no `==` or hash stops the program with `StoredOperationError`. A value of another protocol's place goes into an
     `Unknown` place as itself (`var u: Unknown = e`). In a program that declares an entity, an `Unknown` place has one
     original (moves with `steal`, a record holding one is RV-S409), as any protocol place that may keep entities.
+    A parameter written `Unknown` is a hidden type parameter like any protocol parameter (built per type, an entity
+    goes in with `steal`, `x: %Unknown` looks without taking): `is`, `to`, `when x is T` work on it, decided at build
+    time for a known type and at run time for a value kept as an `Unknown` (library `T.unknown_is`/`T.unknown_to`).
 - A protocol member declared `@readonly` (`eq`, `compare`, `hash`, the arithmetic operators, `count`, `iter`,
   `getitem`, `duplicate`, …) is implemented `@readonly` too, and its body is checked to change nothing:
   an implementation without it is RV-S771. Mielia has neither `@readonly` nor `@reshaping`.
