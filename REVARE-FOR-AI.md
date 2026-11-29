@@ -1234,8 +1234,22 @@ A member routine written outside a generic type names its parameters on the rece
     obeys it by obeying every parent (`obeys`, or having their routines), or by writing `obeys Combatant`. A type that
     has a protocol's own routines obeys it only if it also obeys that protocol's parents. A protocol with no routines
     and no parents (a marker) needs `obeys`.
-  - A value of a type parameter (`T`, or the hidden one of `e: Enemy`) going into a stored place is RV-S716: put it in
-    where its type is known.
+  - A value of the type parameter `T` (or the hidden one of `e: Enemy`) going into a stored place of `Enemy` is fine
+    when `T` is known to obey `Enemy` (`needs T obeys Enemy`, or the parameter is written `e: Enemy`). Otherwise it is
+    RV-S716: add `needs T obeys Enemy`.
+  - `x.is[Boss]()` and `try x.to[Boss]()` exist on every stored value of a protocol. `to` copies a record and gives
+    `none` under `try` when the type differs (`StoredTypeError` without `try`). `to` on an entity type is RV-S646,
+    which says to use `when x is Boss as b`.
+  - A stored value shows itself as its value: `f"{e}"` is `Bat(wings: 2)`.
+  - A lambda or `Callable[...]` parameter written as a protocol is a stored value: `(x: Enemy) => x.hp()`.
+  - **`Unknown`** is a protocol every type obeys (never written `obeys Unknown`). A place written `Unknown` (variable,
+    member variable, `List[Unknown]`, `Unknown?`, `-> Unknown`) keeps a value of any type with its type, by the same
+    machinery as any protocol place: a value goes in with no marker (`xs.add_last(value: 5)`), an entity with `steal`.
+    `when u is Slime as s`, `u.is[Slime]()`, `try u.to[Slime]()` ask what it is. `Unknown` compares and hashes as its
+    value: `==`, `!=`, `Set[Unknown]`, `Dict[Unknown, T]`, values of different types are never equal, and a type with
+    no `==` or hash stops the program with `StoredOperationError`. A value of another protocol's place goes into an
+    `Unknown` place as itself (`var u: Unknown = e`). In a program that declares an entity, an `Unknown` place has one
+    original (moves with `steal`, a record holding one is RV-S409), as any protocol place that may keep entities.
 - A protocol member declared `@readonly` (`eq`, `compare`, `hash`, the arithmetic operators, `count`, `iter`,
   `getitem`, `duplicate`, …) is implemented `@readonly` too, and its body is checked to change nothing:
   an implementation without it is RV-S771. Mielia has neither `@readonly` nor `@reshaping`.
