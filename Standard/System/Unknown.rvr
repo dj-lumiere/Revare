@@ -1,0 +1,8 @@
+module System
+
+### A value of any type. A place written `Unknown` (a variable, a member variable, a collection element, an `Unknown?`)
+### keeps a value of any type with its type, and the program asks what it is: `when u is Slime as s`, `u.is[Slime]()`,
+### `try u.to[Slime]()`. Every type obeys it, so no type writes `obeys Unknown`. An entity goes in with `steal`, as into
+### any place of a protocol. A value kept there shows itself as that value, and compares and hashes as that value when
+### its type does.
+protocol Unknown

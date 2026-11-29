@@ -18,6 +18,56 @@ record Dispatched[P]
     secret address: Addr
 
 # ============================================================================
+# Asking what the value is
+# ============================================================================
+
+### Whether the value kept here is a `T`.
+### :returns: True when the value's type is `T`.
+@readonly
+routine Dispatched[P].is[T]() -> Bool
+needs AnyType T
+    return me.type_hash == T.stored_type_hash()
+
+### A copy of the value kept here, when it is a `T`: a record, a choice, a routine value, a Mielia entity's handle. A
+### Revare entity kept here is reached with `when ... is T as t`. Asked for its own type, the value is given back as it is.
+### :returns: The copy.
+### :throws: {StoredTypeError} if the value kept here is not a `T`.
+@readonly
+routine Dispatched[P].to[T]() -> T
+needs AnyType T
+    if T.type_id() == Dispatched[P].type_id()
+        var whole = me
+        danger
+            return Hijacked[T](from: whole.hijack().get_address()).peek().share()
+    if me.type_hash != T.stored_type_hash() or me.address.is_hollow()
+        throw StoredTypeError(asked: T.type_name())
+    return dispatched_copy_out[T](at: me.address)
+
+### A value kept in a place of a protocol was asked for as a type it isn't.
+crashable StoredTypeError
+    ### The type that was asked for.
+    asked: Text
+
+### Returns the message naming the type that was asked for.
+### :returns: The message.
+@override
+routine StoredTypeError.crash_message() -> Text
+    return f"The stored value's type isn't '{me.asked}'."
+
+### A value of any type was compared or hashed, and its type has no `==` or no hash.
+crashable StoredOperationError
+    ### What was asked of the value (`==`, `hash`).
+    operation: Text
+    ### The name of the value's type.
+    type_name: Text
+
+### Returns the message naming the operation and the type.
+### :returns: The message.
+@override
+routine StoredOperationError.crash_message() -> Text
+    return f"'{me.type_name}' has no {me.operation}, so a stored value of it can't be compared or hashed."
+
+# ============================================================================
 # Putting a value in: the builder calls these where a value goes into a place of the protocol
 # ============================================================================
 
@@ -44,13 +94,29 @@ needs EntityType T
 ### :returns: The protocol value.
 secret routine dispatched_keep_record[P, T](value: T, type_hash: U64) -> Dispatched[P]
 needs AnyType P
-needs RecordType T
+needs AnyType T
     danger
         # The caller keeps its own value (a record handed over is lent, and a fresh one ends after the call): `poke`
         # stores a copy of its own, as a container's element is.
         var cell = Hijacked[T](from: allocate_dynamic(size: T.data_size()))
         cell.poke(value)
         return Dispatched[P](type_hash: type_hash, address: cell.get_address())
+
+### A stored value of the protocol `Q` kept as a value of `P`, which `Q` obeys (or `Unknown`): the same type hash, and
+### a copy of its own of the value (the same value for a place that keeps entities, which is handed over).
+### :param value: The stored value.
+### :returns: The value as a value of `P`.
+secret routine dispatched_rewrap[P, Q](value: Dispatched[Q]) -> Dispatched[P]
+needs AnyType P
+needs AnyType Q
+    danger
+        # `poke` stores a copy of its own. Its two words are read back as they are and the cell is let go.
+        var cell = Hijacked[Dispatched[Q]](from: allocate_dynamic(size: Dispatched[Q].data_size()))
+        cell.poke(value)
+        var hash = Hijacked[U64](from: cell.get_address()).peek()
+        var bits = Hijacked[Addr](from: cell.get_address().add_wrap(you: ByteSize(bytes: 8))).peek()
+        C::ig_invalidate(ptr: cell.get_address())
+        return Dispatched[P](type_hash: hash, address: bits)
 
 # ============================================================================
 # Reaching the value: the routines the builder writes for `Dispatched[P]` call these on each arm
@@ -64,11 +130,20 @@ needs AnyType T
     danger
         return Modifying[T](Hijacked[T](from: at))
 
+### The Revare entity at `at`, read where the place keeps it: what a `when ... is T as e` arm binds in a copy of a
+### routine written for any type, where the arm's name is the entity's own type. The name is never torn down.
+### :param at: The entity.
+### :returns: The entity.
+secret routine dispatched_entity_at[T](at: Addr) -> T
+needs EntityType T
+    danger
+        return LLVM::reinterpret_bits[Addr, T](at)
+
 ### A copy of the record at `at`, or one more holder of the handle there: what a `when ... is T as r` arm binds.
 ### :param at: The value's own memory.
 ### :returns: The copy.
 secret routine dispatched_copy_out[T](at: Addr) -> T
-needs RecordType T
+needs AnyType T
     danger
         return Hijacked[T](from: at).peek().share()
 
@@ -94,7 +169,7 @@ secret routine Dispatched[P].holds_nothing() -> Bool
 ### :param at: The value's own memory.
 ### :returns: The copy's memory.
 secret routine dispatched_copy_record[T](at: Addr) -> Addr
-needs RecordType T
+needs AnyType T
     danger
         var cell = Hijacked[T](from: allocate_dynamic(size: T.data_size()))
         # `poke` stores a copy of its own.
@@ -107,7 +182,7 @@ needs RecordType T
 ### :param at: The value's own memory.
 ### :param value: The changed record.
 secret routine dispatched_put_back[T](at: Addr, value: T)
-needs RecordType T
+needs AnyType T
     danger
         var cell = Hijacked[T](from: at)
         cell.peek().destruct()
@@ -126,7 +201,7 @@ needs EntityType T
 ### Ends the record (or lets go of the handle) kept in memory of its own, and gives the memory back.
 ### :param at: The value's own memory.
 secret routine dispatched_end_record[T](at: Addr)
-needs RecordType T
+needs AnyType T
     danger
         Hijacked[T](from: at).peek().destruct()
         C::ig_invalidate(ptr: at)

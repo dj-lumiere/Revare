@@ -160,6 +160,13 @@ infallible routine T.full_type_name() -> Text
 @innate
 infallible common routine T.type_id() -> U64
 
+### The type hash a value of this type carries where a place of a protocol keeps it: its `type_id()`, and for a
+### Mielia entity's handle the entity's.
+### :returns: The type hash.
+@readonly
+@innate
+infallible common routine T.stored_type_hash() -> U64
+
 ### Returns a stable buildtime hash of this value's fully qualified type name.
 ### The value is deterministic for a given type identity within the builder.
 ### :returns: A stable `U64` hash of the fully qualified type name.

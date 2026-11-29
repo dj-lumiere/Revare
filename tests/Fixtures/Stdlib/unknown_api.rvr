@@ -1,0 +1,129 @@
+module Tests/Stdlib/UnknownApi
+
+import IO/Console
+import Collections
+
+# A place written `Unknown` keeps a value of any type. `when`, `is` and `to` ask what it is, it shows itself as the
+# value, and it compares and hashes as the value. An entity goes in with `steal` and ends once. A routine written for
+# any type puts its value into a place of a protocol: each copy of the routine knows the type.
+
+entity Goblin
+    n: S64
+
+dangerous routine Goblin.destruct()
+    show(f"goblin {me.n} ends")
+    return
+
+record Slime
+    n: S64
+
+protocol Enemy
+    @readonly
+    routine Me.hp() -> S64
+
+record Bat obeys Enemy
+    wings: S64
+
+@readonly
+routine Bat.hp() -> S64
+    return me.wings
+
+entity Ogre obeys Enemy
+    life: S64
+
+@readonly
+routine Ogre.hp() -> S64
+    return me.life
+
+entity Box
+    held: Unknown
+
+choice Color
+    RED
+    GREEN
+
+routine describe(u: @Unknown)
+    when u
+        is Slime as s => show(f"slime {s.n}")
+        is Goblin as g => show(f"goblin {g.n}")
+        is S64 as i => show(f"number {i}")
+        else => show(f"something else: {u}")
+    return
+
+routine hp_of(e: @Enemy) -> S64
+    when e
+        is Ogre as o => return o.life * 10
+        else => return e.hp()
+
+routine keep(xs: @List[Enemy], e: Enemy)
+    xs.add_last(steal e)
+    return
+
+routine keep_any[T](xs: @List[Unknown], value: T)
+    xs.add_last(steal value)
+    return
+
+routine pick(flag: Bool) -> Unknown?
+    if flag
+        return 3
+    return none
+
+routine start()
+    var xs = List[Unknown]()
+    xs.add_last(Slime(n: 2))
+    xs.add_last(5)
+    var g = Goblin(n: 7)
+    xs.add_last(steal g)
+    keep_any(xs: xs, value: "text")
+    keep_any(xs: xs, value: 2.5)
+    for x in xs
+        describe(u: x)
+        show(x)
+        show(x.is[Slime]())
+
+    var first = try xs[0].to[Slime]()
+    when first
+        is None => show("no slime")
+        else as s => show(f"got slime {s.n}")
+    var second = try xs[1].to[Slime]()
+    when second
+        is None => show("not a slime")
+        else as s => show(f"got slime {s.n}")
+
+    var a: Unknown = 5
+    var b: Unknown = 5
+    var c: Unknown = "5"
+    show(a == b)
+    show(a != c)
+    var seen = Set[Unknown]()
+    drop seen.add(steal a)
+    drop seen.add(steal b)
+    drop seen.add(steal c)
+    show(seen.count())
+
+    var box = Box(held: "hello")
+    show(box.held)
+    when pick(flag: true)
+        is None => show("none")
+        else as u => show(f"picked {u}")
+
+    var enemies = List[Enemy]()
+    var ogre = Ogre(life: 4)
+    keep(xs: enemies, e: steal ogre)
+    keep(xs: enemies, e: Bat(wings: 2))
+    for e in enemies
+        show(hp_of(e: e))
+        show(e)
+
+    var bat: Enemy = Bat(wings: 5)
+    var any: Unknown = steal bat
+    show(f"kept as Unknown: {any} bat={any.is[Bat]()}")
+    var wings: Callable[(Enemy,), S64] = (x: Enemy) => x.hp()
+    var other: Enemy = Bat(wings: 6)
+    show(f"through a routine value: {wings(other)}")
+    var color: Unknown = Color.GREEN
+    when color
+        is Color as shade => show(f"color {shade}")
+        else => show("not a color")
+    show("end")
+    return

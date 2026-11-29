@@ -204,19 +204,35 @@ public class ProtocolValueTests
             action: e => Assert.Equal(expected: SemanticDiagnosticCode.BareEntityAssignment, actual: e.Code));
     }
 
+    /// <summary>A routine written for any type puts a value of its type parameter into a stored place when the type
+    /// parameter obeys the protocol: each copy of the routine knows the type.</summary>
     [Fact]
-    public void Analyze_TypeParameterValueIntoStoredPlace_IsRejected()
+    public void Analyze_TypeParameterValueIntoStoredPlace_Passes()
+    {
+        AssertAnalyzesSa(source: Prelude + """
+                                           routine keep[T](value: T, into: @List[Enemy])
+                                           needs T obeys Enemy
+                                               into.add_last(value: steal value)
+                                               return
+
+                                           routine start()
+                                               return
+                                           """);
+    }
+
+    /// <summary>A type parameter not known to obey the protocol can't go into its stored place.</summary>
+    [Fact]
+    public void Analyze_TypeParameterNotObeyingIntoStoredPlace_IsRejected()
     {
         AnalysisResult result = AssertHasErrorSa(source: Prelude + """
                                                                    routine keep[T](value: T, into: @List[Enemy])
-                                                                   needs T obeys Enemy
                                                                        into.add_last(value: steal value)
                                                                        return
 
                                                                    routine start()
                                                                        return
                                                                    """,
-            expectedErrorSubstring: "a value of the type parameter 'T' where a value of 'Enemy' is stored");
+            expectedErrorSubstring: "'T' isn't known to obey 'Enemy'");
         Assert.Contains(collection: result.Errors,
             filter: e => e.Code == SemanticDiagnosticCode.TypeParameterValueIntoProtocolPlace);
     }

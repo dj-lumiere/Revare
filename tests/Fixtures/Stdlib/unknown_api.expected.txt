@@ -1,0 +1,31 @@
+slime 2
+Slime(n: 2)
+true
+number 5
+5
+false
+goblin 7
+Goblin(n: 7)
+false
+something else: text
+text
+false
+something else: 2.5
+2.5
+false
+got slime 2
+not a slime
+true
+true
+2
+hello
+picked 3
+40
+Ogre(life: 4)
+2
+Bat(wings: 2)
+kept as Unknown: Bat(wings: 5) bat=true
+through a routine value: 6
+color GREEN
+end
+goblin 7 ends
