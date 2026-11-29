@@ -6,3 +6,26 @@ module System
 ### any place of a protocol. A value kept there shows itself as that value, and compares and hashes as that value when
 ### its type does.
 protocol Unknown
+
+### Whether this value is a `U`: what `x.is[U]()` on a value of a type parameter calls (`routine describe(x: Unknown)`).
+### It is decided for each type the routine is made for, and a stored value answers with the value it keeps.
+### :returns: True when the value's type is `U`.
+@readonly
+secret routine T.unknown_is[U]() -> Bool
+needs AnyType T
+needs AnyType U
+    return T.type_id() == U.type_id()
+
+### A copy of this value as a `U`: what `x.to[U]()` on a value of a type parameter calls. A stored value gives the
+### value it keeps.
+### :returns: The copy.
+### :throws: {StoredTypeError} if the value is not a `U`.
+@readonly
+secret routine T.unknown_to[U]() -> U
+needs AnyType T
+needs AnyType U
+    # Decided when the routine is made for its types: the other branch is not built.
+    if T.type_id() == U.type_id()
+        danger
+            return LLVM::reinterpret_bits[T, U](me).share()
+    throw StoredTypeError(asked: U.type_name())

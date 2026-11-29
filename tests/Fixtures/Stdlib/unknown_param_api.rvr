@@ -1,0 +1,45 @@
+module Tests/Stdlib/UnknownParamApi
+
+import IO/Console
+
+# A parameter written `Unknown` takes a value of any type, decided for each type it is called with, and a stored
+# `Unknown` asks at run time. `is`, `to` and `when ... is T` work on it. A read token (`x: %Unknown`) looks at an entity
+# without taking it.
+record Pt
+    x: S64
+
+entity Gob
+    hp: S64
+
+routine describe(x: %Unknown) -> Text
+    when x
+        is S64 as n => return f"a number {n}"
+        is Pt as q => return f"a point {q.x}"
+        is Gob => return "a goblin"
+        else => return "something else"
+
+routine twice(x: %Unknown) -> S64
+    if x.is[S64]()
+        return x.to[S64]() * 2
+    return 0
+
+routine as_number(x: Unknown) -> S64
+    return x.to[S64]()
+
+routine start()
+    show(describe(x: 5))
+    show(describe(x: Pt(x: 3)))
+    show(describe(x: "hi"))
+    var g = Gob(hp: 1)
+    show(describe(x: g))
+    var u: Unknown = 7
+    show(describe(x: u))
+    var p: Unknown = Pt(x: 9)
+    show(describe(x: p))
+    show(f"twice: {twice(x: 21)} {twice(x: u)} {twice(x: Pt(x: 1))}")
+    when try as_number(x: "no")
+        is None => show("as_number: none")
+        else as v => show(f"as_number: {v}")
+    show(f"as_number: {as_number(x: 4)}")
+    show("DONE")
+    return

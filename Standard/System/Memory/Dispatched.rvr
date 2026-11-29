@@ -35,6 +35,22 @@ needs AnyType T
 @readonly
 routine Dispatched[P].to[T]() -> T
 needs AnyType T
+    return me.unknown_to[T]()
+
+### `x.is[T]()` on a value of a type parameter that is a stored value: asks the value kept here.
+### :returns: True when the value's type is `T`.
+@readonly
+secret routine Dispatched[P].unknown_is[T]() -> Bool
+needs AnyType T
+    return me.is[T]()
+
+### `x.to[T]()` on a value of a type parameter that is a stored value, and the body of `to`: the value kept here. Asked
+### for its own type, the value is given back as it is.
+### :returns: The copy.
+### :throws: {StoredTypeError} if the value kept here is not a `T`.
+@readonly
+secret routine Dispatched[P].unknown_to[T]() -> T
+needs AnyType T
     if T.type_id() == Dispatched[P].type_id()
         var whole = me
         danger

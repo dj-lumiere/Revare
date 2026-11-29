@@ -1,0 +1,10 @@
+a number 5
+a point 3
+something else
+a goblin
+a number 7
+a point 9
+twice: 42 14 0
+as_number: none
+as_number: 4
+DONE
