@@ -1,0 +1,35 @@
+module Tests/Stdlib/KindSplitRecoveryApi
+
+import IO/Console
+
+# A library routine written once per kind of type (`List[T].view_at` for any value and for an entity) has a body per
+# kind. `try` and `check` receive a failure from whichever body the call takes.
+record Pt
+    x: S64
+
+entity Gob
+    hp: S64
+
+routine pt_at(xs: %List[Pt], i: U64) -> S64
+    return xs.view_at(i).x
+
+routine gob_at(xs: %List[Gob], i: U64) -> S64
+    return xs.view_at(i).hp
+
+routine start()
+    var ps = [Pt(x: 1)]
+    var gs = [Gob(hp: 2)]
+    when try pt_at(xs: ps, i: 5)
+        is None => show("record: none")
+        else as v => show(f"record: {v}")
+    when try gob_at(xs: gs, i: 5)
+        is None => show("entity: none")
+        else as v => show(f"entity: {v}")
+    when check pt_at(xs: ps, i: 0)
+        is S64 as v => show(f"record: {v}")
+        is Crashables as e => show(f"record: {e.crash_message()}")
+    when check gob_at(xs: gs, i: 3)
+        is S64 as v => show(f"entity: {v}")
+        is Crashables as e => show(f"entity: {e.crash_message()}")
+    show("DONE")
+    return
