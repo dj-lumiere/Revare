@@ -33,7 +33,7 @@ public class LambdaBoundTests
     {
         AssertAnalyzes(source: Prelude + """
                                          routine Board.big_count() -> U64
-                                             var above = (v: S64) => v > me.limit
+                                             var above = (v: %S64) => v > me.limit
                                              return me.cells.get_count(predicate: above)
 
                                          routine start()

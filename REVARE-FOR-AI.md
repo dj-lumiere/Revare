@@ -923,6 +923,12 @@ consume(r: steal b)   # handed to what keeps it now; using b afterwards = build 
     a lambda's body for a `Callable[..., @T]`, and a link (`child.parent = node`). A `Retained` / `Roamed` / `@T` goes
     where a reference is expected as it is (narrowed to `%T` where a read one is expected). A record or a type
     parameter value gives the address of its place.
+  - **A routine value's place is a value or a reference, never both**: `Callable[(T,), R]` takes `T` itself (handed
+    over), `Callable[(%T,), R]` / `Callable[(@T,), R]` a reference, and a routine of one kind does not fit the other
+    (RV-S502 names the place and the parameter to change), records included. Calling a routine value with an entity in a
+    reference place makes the reference as an argument does. The stdlib's looking places are `%T`: `List.sort_by` /
+    `sorted_by` (`compare`), `Emittable.where` / `where_not` / `take_while` / `skip_while` / `any` / `all` / `get_count`
+    (`predicate`), `distinct_by` / `min_by` / `max_by` (the key). `select` / `select_chained` / `accumulate` take `T`.
   - **A second local name is a write reference**: `var b = a` (an entity another name holds: a local, `h.inner`) makes
     `b: @T` (`%T` when the place is reached read-only: a `%T` parameter, a `@readonly` `me`, a preset). Nothing is
     copied, and a local second name is never RV-S413. Handing the original over still needs `steal`; putting it in a member

@@ -1,0 +1,52 @@
+module Tests/Stdlib/CallableReferenceSlotsApi
+
+import IO/Console
+import EmitterTools
+
+entity Box
+    v: S32
+
+record Pair
+    k: S32
+
+routine box_less(a: %Box, b: %Box) -> Bool
+    return a.v < b.v
+
+routine pair_less(a: %Pair, b: %Pair) -> Bool
+    return a.k < b.k
+
+# A failure through a reference parameter reaches the try above it.
+routine half(v: %S64, d: S64) -> S64
+    return v // d
+
+routine big_ones(d: S64) -> List[S64]
+    return [40, 90, 20].where(predicate: v given d => v // d > 30).to[List]()
+
+routine start()
+    var boxes = List[Box]()
+    boxes.add_last(value: Box(v: 3))
+    boxes.add_last(value: Box(v: 1))
+    boxes.add_last(value: Box(v: 2))
+    boxes.sort_by(compare: box_less)
+    show(f"named {boxes[0].v} {boxes[1].v} {boxes[2].v}")
+    boxes.sort_by(compare: (a, b) => a.v > b.v)
+    show(f"lambda {boxes[0].v} {boxes[1].v} {boxes[2].v}")
+    var pairs = List[Pair]()
+    pairs.add_last(value: Pair(k: 5))
+    pairs.add_last(value: Pair(k: 4))
+    pairs.sort_by(compare: pair_less)
+    show(f"record {pairs[0].k} {pairs[1].k}")
+    var ints = List[S64]()
+    ints.add_last(value: 2)
+    ints.add_last(value: 1)
+    ints.sort_by(compare: (a, b) => a < b)
+    show(f"ints {ints[0]} {ints[1]}")
+    var big = 0
+    for b in boxes.where((x) => x.v >= 2)
+        big += 1
+    show(f"where {big}")
+    show(f"any {boxes.any((x) => x.v == 2)} all {boxes.all((x) => x.v > 0)} count {boxes.get_count((x) => x.v > 1)}")
+    show(f"min_by {ints.min_by((x) => 0 - x)}")
+    show(f"half {try half(v: ints[0], d: 0)} {try half(v: ints[1], d: 2)}")
+    show(f"big_ones {try big_ones(d: 0)} {try big_ones(d: 1)}")
+    return

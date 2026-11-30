@@ -108,7 +108,7 @@ routine Emittable[T].last() -> T
 ### :param predicate: The predicate to test against each item.
 ### :returns: The resulting `Bool` value.
 @readonly
-routine Emittable[T].any(predicate: Callable[(T,), Bool]) -> Bool
+routine Emittable[T].any(predicate: Callable[(%T,), Bool]) -> Bool
     for item in me
         if predicate(item)
             return true
@@ -119,7 +119,7 @@ routine Emittable[T].any(predicate: Callable[(T,), Bool]) -> Bool
 ### :param predicate: The predicate to test against each item.
 ### :returns: The resulting `Bool` value.
 @readonly
-routine Emittable[T].all(predicate: Callable[(T,), Bool]) -> Bool
+routine Emittable[T].all(predicate: Callable[(%T,), Bool]) -> Bool
     for item in me
         if not predicate(item)
             return false
@@ -186,7 +186,7 @@ needs T obeys Comparable
 ### :param selector: The routine that extracts a comparable key from each element.
 ### :returns: The resulting `T` value.
 @readonly
-routine Emittable[T].min_by[TKey](selector: Callable[(T,), TKey]) -> T
+routine Emittable[T].min_by[TKey](selector: Callable[(%T,), TKey]) -> T
 needs TKey obeys Comparable
     var walk = me.emitter()
     var best: T = walk.emit()
@@ -207,7 +207,7 @@ needs TKey obeys Comparable
 ### :param selector: The routine that extracts a comparable key from each element.
 ### :returns: The resulting `T` value.
 @readonly
-routine Emittable[T].max_by[TKey](selector: Callable[(T,), TKey]) -> T
+routine Emittable[T].max_by[TKey](selector: Callable[(%T,), TKey]) -> T
 needs TKey obeys Comparable
     var walk = me.emitter()
     var best: T = walk.emit()
@@ -228,7 +228,7 @@ needs TKey obeys Comparable
 ### :param predicate: The test applied to each element.
 ### :returns: The resulting `U64` value.
 @readonly
-routine Emittable[T].get_count(predicate: Callable[(T,), Bool]) -> U64
+routine Emittable[T].get_count(predicate: Callable[(%T,), Bool]) -> U64
     var n: U64 = 0
     for item in me
         if predicate(item)

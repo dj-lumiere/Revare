@@ -1,0 +1,9 @@
+named 1 2 3
+lambda 3 2 1
+record 4 5
+ints 1 2
+where 2
+any true all true count 2
+min_by 2
+half none 1
+big_ones none [40, 90]
