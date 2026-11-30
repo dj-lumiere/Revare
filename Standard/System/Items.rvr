@@ -86,7 +86,7 @@ needs RecordType T
 ### :returns: The element at `index`.
 @readonly
 @inline
-infallible routine Items[T, COUNT].get_raw(index: U64) -> T
+routine Items[T, COUNT].get_raw(index: U64) -> T
     danger
         return LLVM::load_element_ref[Items[T, COUNT], T](me.hijack(), index)
 

@@ -1,0 +1,33 @@
+module Tests/Stdlib/RecoveryGenericPayloadApi
+
+# Under `try`, a generic body that binds a call's result (`var key = me.get_raw(i)` in `List[T].insertion_sort_by`)
+# takes the value out of the carrier. Whether `T` is an entity is known only once the body is concrete, so the value
+# moves out for records and entities alike.
+
+import IO/Console
+
+entity Box
+    v: S32
+
+routine first_after_sort(xs: @List[Box]) -> S32
+    xs.sort_by(compare: (a, b) => a.v < b.v)
+    return xs[0].v
+
+routine lowest_plus_highest(xs: List[S64]) -> S64
+    var copy = xs.sorted()
+    return copy[0] + copy[2]
+
+routine start()
+    var boxes = List[Box]()
+    boxes.add_last(value: Box(v: 3))
+    boxes.add_last(value: Box(v: 1))
+    boxes.add_last(value: Box(v: 2))
+    when try first_after_sort(xs: boxes)
+        is None => show("absent")
+        else as first => show(f"first {first}")
+    show(f"order {boxes[0].v} {boxes[1].v} {boxes[2].v}")
+    var nums = [5, 1, 3]
+    when try lowest_plus_highest(xs: steal nums)
+        is None => show("absent")
+        else as total => show(f"total {total}")
+    return

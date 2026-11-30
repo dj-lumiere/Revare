@@ -68,7 +68,7 @@ needs RecordType T
 ### :returns: The element at `index`.
 @readonly
 @inline
-infallible routine Slots[T, COUNT].get_raw(index: U64) -> T
+routine Slots[T, COUNT].get_raw(index: U64) -> T
     danger
         return LLVM::load_element_ref[Slots[T, COUNT], T](me.hijack(), index)
 

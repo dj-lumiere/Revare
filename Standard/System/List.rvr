@@ -463,7 +463,7 @@ needs RecordType T
 ### :returns: The element at `index`.
 @readonly
 @inline
-infallible routine List[T].get_raw(index: U64) -> T
+routine List[T].get_raw(index: U64) -> T
     danger
         return me.data.offset(me.element_offset(index)).peek()
 
