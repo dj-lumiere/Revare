@@ -4,19 +4,25 @@ module Tests/Stdlib/CoroWorkstealApi
 # FROM INSIDE another coroutine. Those children are enqueued on the SPAWNING worker's LOCAL deque (LIFO),
 # then run there or are STOLEN by another worker — the local-deque routing + steal machinery. burst()
 # runs on a worker and spawns 48 children onto its local deque; each child records its worker's OS thread
-# id before and after a short park, so a child that resumed on a different worker than it ran on counts as
-# migrated. The verdict is core-count-ROBUST exactly like coro_migration/race: a single-worker pool never
+# id, then parks and yields many times, so a child that ever resumed on a different worker counts as migrated. The verdict is core-count-ROBUST exactly like coro_migration/race: a single-worker pool never
 # migrates (correct, not BROKEN); only a multi-worker pool that pins every coroutine-spawned child to its
 # birth worker — the step-3 regression — reports BROKEN. (A crash / deadlock / corrupted result in the
 # local-deque or steal machinery would also fail this — the burst would hang or the count go wrong.)
 
 import IO/Console
-# Records which worker ran it, parks so any worker can pick it up, then records again; 1 if it moved.
+# Records which worker ran it, then parks and yields many times so any worker can pick it up; 1 if it ever moved.
+# One park alone can, by luck or on a loaded few-core runner, always be picked back up by the same worker.
 routine tag() -> S64
     var w0 = C::ig_current_thread_id()
-    waitfor(3ms)
-    var w1 = C::ig_current_thread_id()
-    return if w0 == w1 then 0 else 1
+    var moved = 0
+    var j = 0
+    until j >= 16
+        waitfor(1ms)
+        yield_now()
+        if C::ig_current_thread_id() != w0
+            moved = 1
+        j = j + 1
+    return moved
 
 # Runs on a worker; its 48 children pile onto THIS worker's local deque. Returns how many migrated.
 routine burst() -> S64
