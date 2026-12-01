@@ -1,0 +1,29 @@
+module Tests/Stdlib/TryLambdaCaptureApi
+
+# A lambda written right under try reads the locals it takes (given d, given me), and a stdlib routine with type
+# parameters of its own (select) is called through a reference to the collection (%List[S64]).
+
+import IO/Console
+import EmitterTools
+
+record Scale
+    by: S64
+
+routine Scale.apply(xs: %List[S64]) -> List[S64]?
+    return try xs.select(transform: v given me => v // me.by).to[List]()
+
+routine halves(xs: %List[S64]) -> List[S64]
+    return xs.select(transform: v => v // 2).to[List]()
+
+routine start()
+    var d: S64 = 10
+    var k: S64 = 2
+    var xs = [40, 90, 20]
+    show(f"ok {try xs.select(transform: v given d => v // d).to[List]()}")
+    var zero: S64 = 0
+    show(f"zero {try xs.select(transform: v given zero => v // zero).to[List]()}")
+    show(f"two {try xs.select(transform: v given (d, k) => v // d * k).to[List]()}")
+    show(f"me {Scale(by: 5).apply(xs)}")
+    show(f"me zero {Scale(by: 0).apply(xs)}")
+    show(f"through a reference {halves(xs)}")
+    return

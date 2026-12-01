@@ -1,0 +1,6 @@
+ok [4, 9, 2]
+zero none
+two [8, 18, 4]
+me [8, 18, 4]
+me zero none
+through a reference [20, 45, 10]
