@@ -444,7 +444,7 @@ RV-S632). A module-level `var` is an error (RV-S435). Constants the build knows 
 - A field-by-field construction infers type arguments (`Pair(first: 1, second: "one")` is `Pair[S64, Text]`). A type
   obeying `Emittable[T]` gets its `Emitter` from what its `emitter()` returns (no `relates` needed), so EmitterTools adapters
   walk it. An entity holding an entity moves with `steal` (no copy step). An element reference from `for` converts like
-  its value (`w.to[S64]()`). `CpuEventManager.when_interrupted`/`when_terminated` link and run.
+  its value (`w.to[S64]()`), and a record's goes into a tuple or list literal as a copy (`(a, b)` is `(S64, S64)`). `CpuEventManager.when_interrupted`/`when_terminated` link and run.
 - A bare number that fits two members of a variant (`S32` and `S64`) is RV-S201: state its type in a declaration.
   An empty flags value shows as `empty`, an empty Optional as `none`, a one-item tuple as `(1,)`. A global record's member can't be assigned
   (RV-S257, like the global itself). `try sv.to[List[S64]]()` recovers a bad element too. Every collection reads

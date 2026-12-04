@@ -1,0 +1,31 @@
+module Tests/Stdlib/ElementReferenceInLiteralApi
+
+import IO/Console
+# A for loop hands out a reference to each element. A tuple or a list literal never holds a reference, so an element
+# of a record type put in one is copied in, and changing the copy leaves the element as it was.
+
+record Point
+    x: S64
+
+routine start()
+    var lefts: List[S64] = [1, 2]
+    var rights: List[S64] = [3, 4]
+    var pairs = List[(S64, S64)]()
+    for a in lefts
+        for b in rights
+            pairs.add_last(value: (a, b))
+    for pair in pairs
+        show(f"pair {pair.item0} {pair.item1}")
+    for a in lefts
+        var typed: (S64, S64) = (a, a)
+        var bare = (a, 5)
+        var copies = [a, a]
+        copies[0] = 9
+        show(f"{typed.item0 + bare.item0} {copies} {lefts}")
+    var points: List[Point] = [Point(x: 1)]
+    for p in points
+        var held = [p]
+        var tagged = (p, 1)
+        show(f"{held} {tagged.item0.x}")
+    show("DONE")
+    return
