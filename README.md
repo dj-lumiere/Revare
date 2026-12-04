@@ -202,12 +202,12 @@ name = "my-app"
 
 [target]
 executable = "MainModule"          # entry module (by module path, not file path)
-module_paths = ["../shared-utils"] # folders whose modules join the solution, which imports also search
+module_paths = ["../shared-utils"] # folders whose modules join the project, which imports also search
 mode = "debug"                     # debug -O0 | release -O2 | release-time -O3 | release-space -Os
 ```
 
 With no entry file, the command looks for `config.toml` in the current directory and its parents,
-so `cd` into a solution and run `revare run`.
+so `cd` into a project and run `revare run`.
 
 ## What works today
 
