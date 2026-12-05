@@ -256,6 +256,12 @@ internal sealed class TokenLifetimeChecker(DiagnosticReporter report) : IUserBod
     /// replace.</summary>
     private Dictionary<string, HashSet<string>> CalleeEffects(RoutineInfo callee)
     {
+        // A `@readonly` routine changes nothing, whatever its body calls: the marker is checked on the body itself.
+        if (callee.IsReadOnly)
+        {
+            return new Dictionary<string, HashSet<string>>(comparer: StringComparer.Ordinal);
+        }
+
         if (FindUserDeclaration(routine: callee) is { } decl &&
             _replaceEffects.TryGetValue(key: decl, value: out Dictionary<string, HashSet<string>>? known))
         {

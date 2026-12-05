@@ -1,0 +1,21 @@
+module Tests/Stdlib/ReadonlyThroughReadReferenceApi
+
+import IO/Console
+
+# A @readonly member routine goes through a read reference even when its body calls routines on a member that are
+# not @readonly themselves (B32.sin here).
+
+record Angle
+    radians: B32
+
+@readonly
+routine Angle.sine() -> B32
+    return me.radians.sin()
+
+routine sine_of(angle: %Angle) -> B32
+    return angle.sine()
+
+routine start()
+    var angle = Angle(radians: 0)
+    show(sine_of(angle))
+    return
