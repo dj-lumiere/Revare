@@ -1,0 +1,22 @@
+module Tests/Stdlib/TryLoopConditionRangeApi
+
+import IO/Console
+
+# A loop condition that can fail (the checked + can overflow) is split out each round in the routine's try and check
+# forms. A `for` over a range inside that loop must still be lowered there.
+routine count_rows(width: S64, limit: S64) -> S64
+    var rows: S64 = 1
+    until rows + 1 >= limit
+        for k in 0 til width
+            rows += 1
+    return rows
+
+routine start()
+    show(count_rows(width: 2, limit: 6))
+    when try count_rows(width: 2, limit: 6)
+        is None => show("none")
+        else as n => show(n)
+    when check count_rows(width: 3, limit: 9)
+        is Crashables as e => show(e.crash_message())
+        else as n => show(n)
+    return
