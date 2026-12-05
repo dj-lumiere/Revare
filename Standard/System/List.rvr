@@ -151,6 +151,13 @@ routine List[T].count() -> U64
 routine List[T].capacity() -> U64
     return me.capacity
 
+### The buffer that holds the elements, for handing to a C routine. The first `count()` slots hold the elements.
+### Adding or removing elements may move the buffer, so it is good only until the list changes shape or ends.
+### :returns: The buffer, hollow while the list has never held an element.
+@readonly
+dangerous routine List[T].internal_buffer() -> Hijacked[T]
+    return me.data
+
 ### Returns true if the list contains no elements.
 ### :returns: `true` when `count()` is zero.
 @readonly

@@ -179,6 +179,13 @@ routine Bytes(ptr: Hijacked[Byte], count: U64) -> Bytes
 routine Bytes.count() -> U64
     return me.count
 
+### The buffer that holds the bytes, for handing to a C routine. It holds `count()` bytes and must only be read.
+### It is good only while this value lives.
+### :returns: The buffer, hollow when there are no bytes.
+@readonly
+dangerous routine Bytes.internal_buffer() -> Hijacked[Byte]
+    return me.data
+
 ### Returns the number of occurrences of a byte.
 ### Matching is exact on raw byte values.
 ### :param byte: The byte to search for.

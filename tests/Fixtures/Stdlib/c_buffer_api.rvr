@@ -1,0 +1,21 @@
+module Tests/Stdlib/CBufferApi
+
+import IO/Console
+
+# A list's or bytes' buffer handed to a C routine as an address.
+
+routine C::memcpy(destination: Addr, source: Addr, count: U64) -> Addr
+
+routine start()
+    var from: List[S32] = [1, 2, 3, 4]
+    var into: List[S32] = [0, 0, 0, 0]
+    danger
+        drop C::memcpy(into.internal_buffer().address(), from.internal_buffer().address(), 16)
+    show(f"{into[0]} {into[1]} {into[2]} {into[3]}")
+    var source: List[Byte] = [72, 105]
+    var bytes = Bytes(from_list: steal source)
+    var copy: List[Byte] = [0, 0]
+    danger
+        drop C::memcpy(copy.internal_buffer().address(), bytes.internal_buffer().address(), bytes.count())
+    show(f"{copy[0]} {copy[1]}")
+    return

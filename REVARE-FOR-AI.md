@@ -2005,6 +2005,9 @@ routine start()
 - **A record reference is a C struct pointer.** A `C::` parameter typed `%T` or `@T` for a record `T` is C's
   `const T*` / `T*`: the argument is the record (a named one or a value), and C gets the address of its place
   (a value goes to a temporary first). Out-parameters work the same way: `width: @S32`, `texture: @Addr`.
+- **A C array is a list's buffer.** `List[T].internal_buffer()` and `Bytes.internal_buffer()` are `dangerous` and
+  return the buffer as `Hijacked[T]` (`.address()` for an `Addr`). It is good until the list changes shape or ends.
+  C only reads the buffer of `Bytes`.
 - **`@blocking`** on a `C::` routine marks a call that may block its thread for long (a read from a pipe, a
   sleep, a network wait). Inside a job started with `start_now()` or `start_here()` such a call runs on one of
   the runtime's I/O threads while the job parks, so its thread goes on with other jobs, and anywhere else it is
