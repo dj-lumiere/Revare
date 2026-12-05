@@ -1,0 +1,22 @@
+module Tests/Stdlib/ListElementToCreatorApi
+
+import IO/Console
+
+# An element of a `for` over a list is read as its value when it fills a record's member variable, by position, by
+# name, or as a bare name of the member, with the other arguments labeled.
+record Look
+    axis: S64
+    sign: S64
+    tile: S64
+
+routine start()
+    for axis in 0 til 2
+        for sign in [1, -1]
+            var by_place = Look(axis, sign, tile: 3)
+            var by_name = Look(axis: axis, sign: sign, tile: 4)
+            var mixed = Look(0, sign: sign, tile: 5)
+            show(f"{by_place.axis} {by_place.sign} {by_place.tile} {by_name.sign} {by_name.tile} {mixed.sign} {mixed.tile}")
+    for word in ["a", "b"]
+        var pair = (word, 1)
+        show(pair.item0)
+    return
