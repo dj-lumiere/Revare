@@ -1,0 +1,16 @@
+module Tests/Stdlib/ListCreatorLiteralApi
+
+import IO/Console
+# A bare number given to a creator parameter typed by the list's own type parameter takes the list's element type.
+
+routine make(count: U64) -> List[U8]
+    var light = List[U8](count, fill_value: 0)
+    return light
+
+routine start()
+    show(make(count: 3).count())
+    var sevens = List[U8](2, fill_value: 7)
+    show(f"{sevens}")
+    var labeled = List[S16](count: 3, fill_value: -4)
+    show(f"{labeled}")
+    return
