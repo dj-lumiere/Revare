@@ -1,0 +1,30 @@
+module Tests/Stdlib/ItemsGetAddressApi
+
+import IO/Console
+
+# get_address on an Items of records gives the address of the variable's own storage, so C can read the elements
+# there. Reading through it gives back every element.
+record VertexAttribute
+    location: U32
+    buffer_slot: U32
+    format: U32
+    offset: U32
+
+preset VERTEX_FLOAT: U32 = 9
+preset VERTEX_FLOAT2: U32 = 10
+preset VERTEX_FLOAT3: U32 = 11
+
+routine start()
+    var attributes: Items[VertexAttribute, 4] = [
+        VertexAttribute(location: 0, buffer_slot: 0, format: VERTEX_FLOAT3, offset: 0),
+        VertexAttribute(location: 1, buffer_slot: 0, format: VERTEX_FLOAT2, offset: 12),
+        VertexAttribute(location: 2, buffer_slot: 0, format: VERTEX_FLOAT, offset: 20),
+        VertexAttribute(location: 3, buffer_slot: 0, format: VERTEX_FLOAT, offset: 24),
+    ]
+    var words: List[U32] = []
+    danger
+        var at = Hijacked[U32](attributes.get_address())
+        for i in 0 til 16
+            words.add_last(at.stride(count: i).peek())
+    show(words)
+    return
