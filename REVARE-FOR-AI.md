@@ -2002,6 +2002,9 @@ routine start()
   intrinsic as `routine LLVM::name(...)`. `dangerous routine C::name(...)` works
   (the `dangerous` prefix precedes). Call sites use the same qualifier:
   `C::labs(n: x)`. External calls are positional.
+- **A record reference is a C struct pointer.** A `C::` parameter typed `%T` or `@T` for a record `T` is C's
+  `const T*` / `T*`: the argument is the record (a named one or a value), and C gets the address of its place
+  (a value goes to a temporary first). Out-parameters work the same way: `width: @S32`, `texture: @Addr`.
 - **`@blocking`** on a `C::` routine marks a call that may block its thread for long (a read from a pipe, a
   sleep, a network wait). Inside a job started with `start_now()` or `start_here()` such a call runs on one of
   the runtime's I/O threads while the job parks, so its thread goes on with other jobs, and anywhere else it is

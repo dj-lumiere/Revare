@@ -1,0 +1,22 @@
+module Tests/Stdlib/CRecordReferenceApi
+
+import IO/Console
+
+# A reference to a record in a C routine's parameter is C's pointer to the struct.
+
+record Rect
+    x: S32
+    y: S32
+    width: S32
+    height: S32
+
+routine C::memcpy(destination: @Rect, source: %Rect, count: U64) -> Addr
+
+routine start()
+    var from = Rect(x: 1, y: 2, width: 30, height: 40)
+    var into = Rect(x: 0, y: 0, width: 0, height: 0)
+    drop C::memcpy(into, from, 16)
+    show(f"{into.x} {into.y} {into.width} {into.height}")
+    drop C::memcpy(into, Rect(x: 5, y: 6, width: 7, height: 8), 16)
+    show(f"{into.x} {into.y} {into.width} {into.height}")
+    return
