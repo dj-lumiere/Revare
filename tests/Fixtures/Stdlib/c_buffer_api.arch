@@ -1,0 +1,2 @@
+# C's memcpy takes its count as size_t, 32 bits on wasm32, and this fixture declares it U64 as on the 64-bit targets.
+not wasm32
