@@ -65,6 +65,21 @@ public sealed partial class DebugJitRunTests
     [GeneratedRegex(pattern: @"started one \(pid (\d+)")]
     private static partial Regex SpawnedDaemonPidRegex();
 
+    [GeneratedRegex(pattern: @"log: ([^;]+); warming")]
+    private static partial Regex SpawnedDaemonLogRegex();
+
+    /// <summary>A run's stderr with the log of the daemon it started, so a daemon that stopped answering shows why.</summary>
+    private static string WithDaemonLog(string stderr)
+    {
+        Match log = SpawnedDaemonLogRegex().Match(input: stderr);
+        if (!log.Success || !File.Exists(path: log.Groups[groupnum: 1].Value))
+        {
+            return stderr;
+        }
+
+        return $"{stderr}\n--- daemon log ---\n{File.ReadAllText(path: log.Groups[groupnum: 1].Value)}";
+    }
+
     /// <summary>Without <c>incremental</c> the whole program is one module, JIT'd and run.</summary>
     [Fact]
     public void WholeModule_RunsTheProgram()
@@ -109,7 +124,7 @@ public sealed partial class DebugJitRunTests
             Run second = project.BuildAndRun();
             AssertRan(run: second);
             Assert.True(condition: first.Stderr.Contains(value: "(daemon IR, base/delta)"),
-                userMessage: $"the first run did not go through the daemon\n{first.Stderr}");
+                userMessage: $"the first run did not go through the daemon\n{WithDaemonLog(stderr: first.Stderr)}");
             Assert.False(condition: first.Stderr.Contains(value: "resident-JIT base seed"), userMessage: first.Stderr);
             Assert.True(condition: second.Stderr.Contains(value: "(daemon IR, base/delta)"),
                 userMessage: $"the second run did not go through the daemon\n{second.Stderr}");
