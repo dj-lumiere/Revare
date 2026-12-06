@@ -2009,6 +2009,9 @@ routine start()
 - **A C array is a list's buffer.** `List[T].internal_buffer()` and `Bytes.internal_buffer()` are `dangerous` and
   return the buffer as `Hijacked[T]` (`.address()` for an `Addr`). It is good until the list changes shape or ends.
   C only reads the buffer of `Bytes`.
+- **C's `size_t` is `CUSize`** (`System/CSubSystem`): 64 bits on x86-64 and AArch64, 32 on wasm32, picked by
+  `@target(arch: ...)`. A literal is not a `CUSize`: convert with `n.to[CUSize]()` (fails past 32 bits on wasm32) and
+  back with `size.to[U64]()`. There is no `CSSize`.
 - **`@blocking`** on a `C::` routine marks a call that may block its thread for long (a read from a pipe, a
   sleep, a network wait). Inside a job started with `start_now()` or `start_here()` such a call runs on one of
   the runtime's I/O threads while the job parks, so its thread goes on with other jobs, and anywhere else it is

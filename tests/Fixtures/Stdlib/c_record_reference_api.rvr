@@ -10,13 +10,14 @@ record Rect
     width: S32
     height: S32
 
-routine C::memcpy(destination: @Rect, source: %Rect, count: U64) -> Addr
+routine C::memcpy(destination: @Rect, source: %Rect, count: CUSize) -> Addr
 
 routine start()
     var from = Rect(x: 1, y: 2, width: 30, height: 40)
     var into = Rect(x: 0, y: 0, width: 0, height: 0)
-    drop C::memcpy(into, from, 16)
+    var size: U64 = 16
+    drop C::memcpy(into, from, size.to[CUSize]())
     show(f"{into.x} {into.y} {into.width} {into.height}")
-    drop C::memcpy(into, Rect(x: 5, y: 6, width: 7, height: 8), 16)
+    drop C::memcpy(into, Rect(x: 5, y: 6, width: 7, height: 8), size.to[CUSize]())
     show(f"{into.x} {into.y} {into.width} {into.height}")
     return

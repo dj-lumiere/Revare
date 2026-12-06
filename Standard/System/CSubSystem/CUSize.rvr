@@ -1,0 +1,40 @@
+module System/CSubSystem
+
+### The members of {CUSize} every target shares. The width and the `U64` conversions are in the `@target`-gated
+### `CUSize_64` and `CUSize_wasm32` siblings. These members build on the widening to `U64`, which is exact on both.
+
+### Returns whether both values are equal.
+### :param you: The other value to compare against.
+### :returns: The resulting `Bool` value.
+@readonly
+routine CUSize.eq(you: CUSize) -> Bool
+    return me.to[U64]() == you.to[U64]()
+
+### Compares this value with the other value.
+### :param you: The other value to compare against.
+### :returns: The resulting `ComparisonSign` value.
+@readonly
+routine CUSize.compare(you: CUSize) -> ComparisonSign
+    return me.to[U64]() <=> you.to[U64]()
+
+### Returns the display form of this C `size_t`, its unsigned decimal value.
+### :returns: The resulting `Text` value.
+@readonly
+@override
+routine CUSize.represent() -> Text
+    return me.to[U64]().represent()
+
+### Returns the diagnostic form of this C `size_t`.
+### :returns: The resulting `Text` value.
+@readonly
+@override
+routine CUSize.diagnose() -> Text
+    return f"CUSize({me.to[U64]()})"
+
+### Returns a keyed hash of this value using SipHash-2-4.
+### :param k0: The first 64-bit key word.
+### :param k1: The second 64-bit key word.
+### :returns: The resulting `U64` value.
+@readonly
+routine CUSize.hash(k0: U64, k1: U64) -> U64
+    return me.to[U64]().hash(k0: k0, k1: k1)

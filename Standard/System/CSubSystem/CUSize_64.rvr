@@ -1,0 +1,20 @@
+@target(arch: "x86_64", "aarch64")
+module System/CSubSystem
+
+### C `size_t` on the 64-bit targets (x86-64, AArch64): 64-bit unsigned, the size of an object or a count of bytes a C
+### routine takes. The wasm32 width is in the `CUSize_wasm32` sibling, and a build loads exactly one.
+@llvm("i64")
+record CUSize
+    nothing
+
+### Widens a C `size_t` to `U64` (the same bits on a 64-bit target).
+### :returns: The same value as U64.
+@readonly
+routine CUSize.to[U64]() -> U64
+    return LLVM::reinterpret_bits[CUSize, U64](me)
+
+### Narrows a `U64` to a C `size_t` (the same bits on a 64-bit target).
+### :returns: The same value as a C size_t.
+@readonly
+routine U64.to[CUSize]() -> CUSize
+    return LLVM::reinterpret_bits[U64, CUSize](me)

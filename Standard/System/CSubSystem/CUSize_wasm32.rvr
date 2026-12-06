@@ -1,0 +1,22 @@
+@target(arch: "wasm32")
+module System/CSubSystem
+
+### C `size_t` on wasm32 (WebAssembly under WASI): 32-bit unsigned, the size of an object or a count of bytes a C
+### routine takes. The 64-bit width is in the `CUSize_64` sibling, and a build loads exactly one.
+@llvm("i32")
+record CUSize
+    nothing
+
+### Widens a C `size_t` to `U64` (zero-extended, exact).
+### :returns: The same value as U64.
+@readonly
+routine CUSize.to[U64]() -> U64
+    return LLVM::zero_extend[CUSize, U64](me)
+
+### Narrows a `U64` to a C `size_t`. Fails when the value doesn't fit in 32 bits.
+### :returns: The same value as a C size_t.
+@readonly
+routine U64.to[CUSize]() -> CUSize
+    if me > 4294967295
+        throw IntegerOverflowError()
+    return LLVM::int_truncate[U64, CUSize](me)
