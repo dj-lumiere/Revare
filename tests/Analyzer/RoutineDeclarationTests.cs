@@ -13,6 +13,49 @@ public class RoutineDeclarationTests
     #region Duplicate Routine Definition
 
     /// <summary>
+    /// A routine with the name and parameter types of a library routine every file sees (<c>stop()</c>) is RV-S449:
+    /// a call to it could mean either one.
+    /// </summary>
+    [Fact]
+    public void Analyze_RoutineSameAsStandard_ReportsError()
+    {
+        string source = """
+                        routine stop()
+                            return
+
+                        routine start()
+                            stop()
+                            return
+                        """;
+
+        AnalysisResult result = AnalyzeSa(source: source);
+        Assert.Contains(collection: result.Errors,
+            filter: e => e.Code == SemanticDiagnosticCode.RoutineSameAsStandard &&
+                         e.Message.Contains(value: "'stop()'") &&
+                         e.Message.Contains(value: "another name"));
+    }
+
+    /// <summary>
+    /// The same name with other parameter types is another routine: no RV-S449.
+    /// </summary>
+    [Fact]
+    public void Analyze_RoutineNamedAsStandardWithOtherParameters_IsAccepted()
+    {
+        string source = """
+                        routine stop(code: S32)
+                            return
+
+                        routine start()
+                            stop(code: 2)
+                            return
+                        """;
+
+        AnalysisResult result = AnalyzeSa(source: source);
+        Assert.DoesNotContain(collection: result.Errors,
+            filter: e => e.Code == SemanticDiagnosticCode.RoutineSameAsStandard);
+    }
+
+    /// <summary>
     /// Verifies semantic analysis behavior for duplicate routine and reports the expected error.
     /// </summary>
     [Fact]

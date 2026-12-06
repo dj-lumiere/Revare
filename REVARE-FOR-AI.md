@@ -352,7 +352,8 @@ the last executable that built.
 a type/routine/preset in module `Foo`). An import brings the module it names, never the
 modules under it (`import IO` doesn't bring `IO/Console`). A folder that holds modules but is no module itself
 (`import IO`) is RV-S105 listing the modules in it. An import path starts at the project folder (the `config.toml` folder, else the entry file's), also for a file beside the importing one in a subfolder. A module found nowhere is RV-S105 naming that folder and any module of the same last name elsewhere (`import Shapes` → `import Geo/Shapes`, `import Console` → `import IO/Console`). A path may differ in letter case from the module (`import geo/Shapes` for the folder `geo`). An imported member the module doesn't declare (`import Shapes.perimter`) is RV-S115. `System` and every module under
-it are seen everywhere without an import.
+it are seen everywhere without an import. A free routine of the program with the name and parameter types of a
+routine there (not `secret`) is RV-S449: a call could mean either one, so the program's routine is renamed.
 
 A member import narrows: `import Foo.bar` / `import Foo.[bar, Baz]` brings only those names
 bare (another name of `Foo` used bare is RV-S007 with a hint), unless the file also imports
