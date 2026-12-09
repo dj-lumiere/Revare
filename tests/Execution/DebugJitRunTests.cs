@@ -65,7 +65,7 @@ public sealed partial class DebugJitRunTests
     [GeneratedRegex(pattern: @"started one \(pid (\d+)")]
     private static partial Regex SpawnedDaemonPidRegex();
 
-    [GeneratedRegex(pattern: @"log: ([^;]+); warming")]
+    [GeneratedRegex(pattern: @"log: ([^;]+)\); warming")]
     private static partial Regex SpawnedDaemonLogRegex();
 
     /// <summary>A run's stderr with the log of the daemon it started, so a daemon that stopped answering shows why.</summary>
