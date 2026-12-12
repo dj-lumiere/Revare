@@ -77,7 +77,11 @@ public sealed partial class DebugJitRunTests
             return stderr;
         }
 
-        return $"{stderr}\n--- daemon log ---\n{File.ReadAllText(path: log.Groups[groupnum: 1].Value)}";
+        // The running daemon keeps its log open for writing (on Windows that refuses a plain read).
+        using var file = new FileStream(path: log.Groups[groupnum: 1].Value, mode: FileMode.Open, access: FileAccess.Read,
+            share: FileShare.ReadWrite | FileShare.Delete);
+        using var reader = new StreamReader(stream: file);
+        return $"{stderr}\n--- daemon log ---\n{reader.ReadToEnd()}";
     }
 
     /// <summary>Without <c>incremental</c> the whole program is one module, JIT'd and run.</summary>
@@ -123,8 +127,10 @@ public sealed partial class DebugJitRunTests
             AssertRan(run: first);
             Run second = project.BuildAndRun();
             AssertRan(run: second);
-            Assert.True(condition: first.Stderr.Contains(value: "(daemon IR, base/delta)"),
-                userMessage: $"the first run did not go through the daemon\n{WithDaemonLog(stderr: first.Stderr)}");
+            if (!first.Stderr.Contains(value: "(daemon IR, base/delta)"))
+            {
+                Assert.Fail(message: $"the first run did not go through the daemon\n{WithDaemonLog(stderr: first.Stderr)}");
+            }
             Assert.False(condition: first.Stderr.Contains(value: "resident-JIT base seed"), userMessage: first.Stderr);
             Assert.True(condition: second.Stderr.Contains(value: "(daemon IR, base/delta)"),
                 userMessage: $"the second run did not go through the daemon\n{second.Stderr}");
