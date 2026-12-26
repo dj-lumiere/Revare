@@ -3,6 +3,8 @@ parse '-42': -42
 parse '+42': 42
 parse '0': 0
 parse '1234567890': 1234567890
+parse S64_MIN: -9223372036854775808
+try past S64_MIN: none
 parse '   42': 42
 parse '\t-7': -7
 parse '42abc' (stops at 'a'): 42

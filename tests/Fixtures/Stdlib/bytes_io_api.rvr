@@ -22,6 +22,8 @@ routine start()
     show(f"parse '+42': {try S64.from_digit_bytes(bytes: "+42")!!}")
     show(f"parse '0': {try S64.from_digit_bytes(bytes: "0")!!}")
     show(f"parse '1234567890': {try S64.from_digit_bytes(bytes: "1234567890")!!}")
+    show(f"parse S64_MIN: {try S64.from_digit_bytes(bytes: "-9223372036854775808")!!}")
+    show(f"try past S64_MIN: {try S64.from_digit_bytes(bytes: "-9223372036854775809")}")
 
     # Leading whitespace
     show(f"parse '   42': {try S64.from_digit_bytes(bytes: "   42")!!}")

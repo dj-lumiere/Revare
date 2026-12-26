@@ -10,11 +10,11 @@ import IO/Console
 ### - High-throughput pipelines where input is already ASCII bytes.
 ###
 ### **Conventions:**
-### - `from_digit_bytes!` is **lenient**: skips leading ASCII whitespace
+### - `from_digit_bytes` is **lenient**: skips leading ASCII whitespace
 ###   (`SP`/`TAB`/`LF`/`CR`), accepts optional `+`/`-` sign, consumes digits
 ###   up to the first non-digit. For strict whole-buffer parsing, use
 ###   `T(from_text:)` instead.
-### - `from_digit_bytes_at!` returns `(value, next_index)` so callers can stream
+### - `from_digit_bytes_at` returns `(value, next_index)` so callers can stream
 ###   many integers from a single buffer without re-slicing.
 ### - `to_digit_bytes()` is infallible — every integer has a decimal form.
 ###
@@ -87,16 +87,16 @@ common routine S64.from_digit_bytes_at(bytes: Bytes, start: U64) -> Tuple[S64, U
         acc = acc * 10 + d.to[U64]()
         i = i + 1
 
-    var value: S64 = if negative then -acc.to[S64]() else acc.to[S64]()
-    return (value, i)
+    if not negative
+        return (acc.to[S64](), i)
+    # 2^63 is the one magnitude that fits only as a negative S64.
+    if acc == 9_223_372_036_854_775_808
+        return (S64_MIN, i)
+    return (-acc.to[S64](), i)
 
 ### Formats this `S64` as ASCII decimal digit bytes. The result includes a
-### leading `-` for negative values; positive and zero produce digits only.
+### leading `-` for negative values. Positive values and zero produce digits only.
 ###
-### Marked `!` because the inner `U8(from: S64)` narrowing is failable in the
-### general case. Every per-iteration value is in `[0, 9]` by construction so
-### the failure path is unreachable in practice — but propagating via `!`
-### avoids `danger` and lets callers recover with `try x.to_digit_bytes()` for free.
 ### :returns: A freshly allocated `Bytes` carrying the digit sequence.
 routine S64.to_digit_bytes() -> Bytes
     if me == 0
@@ -139,7 +139,7 @@ common routine U64.from_digit_bytes(bytes: Bytes) -> U64
     var pair = U64.from_digit_bytes_at(bytes: bytes, start: 0)
     return pair.item0
 
-### Streaming variant of `U64.from_digit_bytes!` — see that routine's doc.
+### Streaming variant of `U64.from_digit_bytes`, with the same rules.
 ### :param bytes: The buffer to read from.
 ### :param start: The index where scanning starts.
 ### :returns: The parsed value and the index just after the last byte read.
@@ -168,8 +168,6 @@ common routine U64.from_digit_bytes_at(bytes: Bytes, start: U64) -> Tuple[U64, U
 ### Formats this `U64` as ASCII decimal digit bytes. Zero produces a single
 ### `'0'`; otherwise digits-only with no sign.
 ###
-### Marked `!` for the same reason as `S64.to_digit_bytes!` — the per-iteration
-### `U8(from: U64)` narrowing is failable in general but unreachable here.
 ### :returns: A freshly allocated `Bytes` carrying the digit sequence.
 routine U64.to_digit_bytes() -> Bytes
     if me == 0
@@ -190,8 +188,8 @@ routine U64.to_digit_bytes() -> Bytes
 
 # ============================================================================
 # Narrower signed widths — delegate to S64 then narrow.
-# `T.from_digit_bytes!` will throw {InvalidValueError} via the S64 path; the
-# explicit `T(from: S64)` narrowing additionally throws on out-of-range values.
+# `T.from_digit_bytes` throws {InvalidValueError} via the S64 path; the
+# narrowing `to[T]()` also throws on out-of-range values.
 # ============================================================================
 
 ### Parses an S8 from the decimal ASCII digits in `bytes`, after leading ASCII whitespace.
