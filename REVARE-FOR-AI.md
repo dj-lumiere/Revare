@@ -1460,7 +1460,9 @@ that differ from other languages:
   in its type: `System.Items[System.S64, 3]([1, 2, 3])`.
 - Tuple fields are accessed as `t.item0`, `t.item1`, … (NOT `t.0`/`t.first`);
   destructure with `var (q, r) = pair`. `(a, b) = (b, a)` swaps places (locals, member variables, entities
-  included: values move, nothing is copied, no `steal`); any other tuple on the left is a build error.
+  included: values move, nothing is copied, no `steal`). Any other tuple value on the right goes into existing
+  places, item by item: `(v, at) = f(at)` (the right is worked out first, `_` drops an item, each place follows `=`,
+  so an entity a named tuple holds is RV-S413). The count of places must match the items (RV-S220).
 
 **Mutating a collection while `for`-looping it is banned** (RV-S625): calling a
 `@reshaping` mutator (`add`/`remove`/…) on the variable being iterated is a

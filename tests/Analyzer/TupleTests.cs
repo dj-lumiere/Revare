@@ -228,6 +228,48 @@ public class TupleTests
         AnalysisResult result = AnalyzeSa(source: source);
         Assert.Empty(collection: result.Errors);
     }
+    /// <summary>A tuple of existing places takes the items of a call's tuple, the right worked out first.</summary>
+    [Fact]
+    public void Analyze_TupleAssignmentFromCall_NoError()
+    {
+        string source = """
+                        routine step(at: S64) -> (S64, S64)
+                            return (at * 10, at + 1)
+
+                        routine test()
+                            var value: S64 = 0
+                            var at: S64 = 1
+                            (value, at) = step(at: at)
+                            (value, _) = step(at: at)
+                            return
+                        """;
+
+        AnalysisResult result = AnalyzeSa(source: source);
+        Assert.Empty(collection: result.Errors);
+    }
+
+    /// <summary>A call's tuple with another count of items than places is RV-S220, said once.</summary>
+    [Fact]
+    public void Analyze_TupleAssignmentFromCall_CountMismatch_ReportsOnce()
+    {
+        string source = """
+                        routine pair() -> (S64, S64)
+                            return (1, 2)
+
+                        routine test()
+                            var a: S64 = 0
+                            var b: S64 = 0
+                            var c: S64 = 0
+                            (a, b, c) = pair()
+                            return
+                        """;
+
+        AnalysisResult result = AnalyzeSa(source: source);
+        SemanticError error = Assert.Single(collection: result.Errors);
+        Assert.Equal(expected: SemanticDiagnosticCode.DestructuringArityMismatch, actual: error.Code);
+        Assert.DoesNotContain(expectedSubstring: "_lf_tuple", actualString: error.Message);
+    }
+
     /// <summary>
     /// Verifies semantic analysis behavior for tuple assignment non assignable target and reports the expected error.
     /// </summary>
