@@ -334,6 +334,25 @@ public class WikiLanguageBreakageTests
     }
 
     /// <summary>
+    /// A name used only inside an f-text in a lambda is a capture too: it needs `given`.
+    /// </summary>
+    [Fact]
+    public void Analyze_LambdaCaptureInsideFText_NeedsGiven()
+    {
+        string source = """
+                        routine test()
+                            var threshold = 100
+                            var f = x => f"{x + threshold}"
+                            return
+                        """;
+
+        AnalysisResult result = AnalyzeSa(source: source);
+
+        Assert.Contains(collection: result.Errors,
+            filter: e => e.Code == SemanticDiagnosticCode.LambdaCaptureWithoutGiven);
+    }
+
+    /// <summary>
     /// A recovery form of a routine is not a name: `try_parse`, `check_parse` and `lookup_parse` are
     /// ordinary routines even next to a failable `parse!` whose `try`/`check`/`lookup` forms the builder
     /// generates, and calling either never reaches the other.
