@@ -157,7 +157,7 @@ When unsure, consult ground truth in the repo/package:
    **Matching a carrier.** `Check[T]` is the variant `T | Crashables`. A `when` on one MUST have the `T` arm (build error
    otherwise). `is Crashables as e` takes any error; `is NopeError as e` takes only that
    crashable and binds it as a `NopeError` (fields readable); `x is NopeError` works
-   as an expression too. A `when` with NO error arm passes the error on, as if
+   as an expression too. A `when` (statement or value) passes on every error its arms leave out (all of them when it has no error arm), as if
    `is Crashables as e => throw e` were written: a `try`/`check` above receives it, and with none above it the
    program stops there. `throw e` of a caught `Crashables` rethrows it. A caught error keeps the
    trace of its first throw: if it ends the program after being rethrown or passed on, the report shows that

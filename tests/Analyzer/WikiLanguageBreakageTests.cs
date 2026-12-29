@@ -417,6 +417,38 @@ public class WikiLanguageBreakageTests
     }
 
     /// <summary>
+    /// A `when` expression on a `Check` that names only some errors passes the rest on, as the statement does.
+    /// </summary>
+    [Fact]
+    public void Analyze_CheckWhenExpression_PartialErrorArms_PassRestOn()
+    {
+        string source = """
+                        crashable NopeError
+                            code: S64
+
+                        routine NopeError.crash_message() -> Text
+                            return "nope"
+
+                        routine parse(n: S64) -> S64
+                            if n < 0
+                                throw NopeError(code: n)
+                            return n
+
+                        routine test(n: S64) -> S64
+                            var total: S64 = 0
+                            loop
+                                total += when check parse(n: n)
+                                    is NopeError => break
+                                    is S64 as v => v
+                            return total
+                        """;
+
+        AnalysisResult result = AnalyzeSa(source: source);
+
+        Assert.Empty(collection: result.Errors);
+    }
+
+    /// <summary>
     /// A recovery form of a routine is not a name: `try_parse`, `check_parse` and `lookup_parse` are
     /// ordinary routines even next to a failable `parse!` whose `try`/`check`/`lookup` forms the builder
     /// generates, and calling either never reaches the other.

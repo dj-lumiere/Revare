@@ -30,6 +30,14 @@ routine checked(n: S64) -> S64
     var c = check must_half(n: n) ?? return -7
     return c
 
+routine total_of(texts: List[Text]) -> S64
+    var sum: S64 = 0
+    for t in texts
+        sum += when check t.to[S64]()
+            is IntegerOverflowError => continue
+            is S64 as n => n
+    return sum
+
 routine start()
     var xs: List[S64] = [3, 5, 8, 10]
     show(f"continue: {first_half(xs)}")
@@ -51,4 +59,8 @@ routine start()
                 else as v => v
             show(f"when arm: {y} {h}")
             break
+    show(f"partial: {total_of(texts: ["1", "99999999999999999999", "2"])}")
+    when check total_of(texts: ["1", "x"])
+        is S64 as n => show(f"partial: {n}")
+        is Crashables as e => show(f"partial passed on: {e.crash_title()}")
     return

@@ -5,3 +5,5 @@ throw: none
 break: 3
 text: ["item 1", "item 2", "item 3"]
 when arm: 1 2
+partial: 3
+partial passed on: Invalid value error
