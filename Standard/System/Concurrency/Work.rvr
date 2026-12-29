@@ -452,8 +452,6 @@ routine WorkState[T].crash_unretrieved(outcome: Check[T])
     when outcome
         is CancelRequested =>
             return
-        is Crashables as error =>
-            throw error
         is T =>
             return
 
@@ -483,8 +481,6 @@ routine WorkState[T].settle() -> T
         when outcome
             is T as value =>
                 return value
-            is Crashables as error =>
-                throw error
 
 ### Whether the work is a fiber that stopped at a wait on the cancel request: it is over, and came to nothing.
 ### :returns: `true` once it stopped that way.

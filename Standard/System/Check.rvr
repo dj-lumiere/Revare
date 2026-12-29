@@ -39,7 +39,6 @@ routine Check[T].unwrap() -> T
 needs RecordType T
     when me
         is T as v => return v
-        is Crashables as e => throw e
 
 ### Frees the live arm: the success arm frees `T`, and the crashable arm frees the caught error and the object it
 ### lives in.

@@ -159,7 +159,7 @@ When unsure, consult ground truth in the repo/package:
    crashable and binds it as a `NopeError` (fields readable); `x is NopeError` works
    as an expression too. A `when` (statement or value) passes on every error its arms leave out (all of them when it has no error arm), as if
    `is Crashables as e => throw e` were written: a `try`/`check` above receives it, and with none above it the
-   program stops there. `throw e` of a caught `Crashables` rethrows it. A caught error keeps the
+   program stops there. So `is Crashables as e => throw e` is never needed: leave it out. `throw e` of a caught `Crashables` rethrows it. A caught error keeps the
    trace of its first throw: if it ends the program after being rethrown or passed on, the report shows that
    trace (the routines between the throw and the catcher included) and a `Thrown again at file:line:col` line.
    Every crash report is headed by the error's crash title (`Division error: ...`, the type name in sentence
