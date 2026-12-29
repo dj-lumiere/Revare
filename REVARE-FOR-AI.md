@@ -797,9 +797,15 @@ when terrain
 A `when` that gives a value (`var label = when …`) takes one expression per arm,
 or a block arm that ends with `becomes value` (its lines run, then `value` is the
 arm's value). A block arm without `becomes` is RV-S307, `becomes` elsewhere RV-S308.
-An arm may also be `throw ...` (`else => throw InvalidValueError(message: word)`): it gives no value, so the other
-arms decide the type. The failure goes to the caller, where `try` / `check` take it like any other (in an
+An arm may also leave with `throw ...`, `break`, `continue` or `return ...` (`else => throw
+InvalidValueError(input: word, target: "grade")`, `is None => continue to rows`): it gives no value, so the other
+arms decide the type. A thrown failure goes to the caller, where `try` / `check` take it like any other (in an
 `infallible` routine it stops the program on the spot).
+
+**`??` may leave too**: `var w = try ask_word() ?? break` (also `?? continue`, `?? return v`, `?? throw e`). The left
+side is a `T?` (leaves on `none`) or a `Check[T]` (leaves on any failure), and the value is the `T`. A left side that
+is never missing is RV-S259. The statement after `??` is checked as itself (a `return` value fits the routine, a
+`break` needs a loop) and ends the expression. A loop whose only `break` is after `??` can end (no RV-S786).
 
 ## 6. Routines
 

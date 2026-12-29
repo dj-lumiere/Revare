@@ -1,0 +1,54 @@
+module Tests/Stdlib/CoalesceLeaveApi
+
+import IO/Console
+import IO/Errors
+
+routine half(n: S64) -> S64?
+    if n % 2 != 0
+        return none
+    return n // 2
+
+routine name_of(n: S64) -> Text?
+    if n < 0
+        return none
+    return f"item {n}"
+
+routine first_half(xs: %List[S64]) -> S64
+    for x in xs
+        var h = half(n: x) ?? continue
+        return h
+    return -1
+
+routine half_or_zero(n: S64) -> S64
+    var h = half(n: n) ?? return 0
+    return h * 10
+
+routine must_half(n: S64) -> S64
+    return half(n: n) ?? throw InvalidValueError(input: f"{n}", target: "even number")
+
+routine checked(n: S64) -> S64
+    var c = check must_half(n: n) ?? return -7
+    return c
+
+routine start()
+    var xs: List[S64] = [3, 5, 8, 10]
+    show(f"continue: {first_half(xs)}")
+    show(f"return: {half_or_zero(n: 7)} {half_or_zero(n: 6)}")
+    show(f"check: {checked(n: 9)} {checked(n: 4)}")
+    show(f"throw: {try must_half(n: 3)}")
+    var total: S64 = 0
+    for x in [2, 4, 5, 6]
+        total += half(n: x) ?? break
+    show(f"break: {total}")
+    var names: List[Text] = []
+    for n in [1, 2, -1, 3]
+        names.add_last(value: name_of(n: n) ?? continue)
+    show(f"text: {names}")
+    for y in 0 til 3 as rows
+        for x in xs
+            var h = when half(n: x + y)
+                is None => continue to rows
+                else as v => v
+            show(f"when arm: {y} {h}")
+            break
+    return

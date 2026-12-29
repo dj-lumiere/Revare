@@ -353,6 +353,70 @@ public class WikiLanguageBreakageTests
     }
 
     /// <summary>
+    /// `value ?? break` leaves only where a value can be missing: a `T?` or a `Check[T]` on the left.
+    /// </summary>
+    [Fact]
+    public void Analyze_CoalesceLeaving_NeverMissingLeft_ReportsError()
+    {
+        string source = """
+                        routine test(n: S64) -> S64
+                            var h = n ?? return 0
+                            return h
+                        """;
+
+        AnalysisResult result = AnalyzeSa(source: source);
+
+        Assert.Contains(collection: result.Errors,
+            filter: e => e.Code == SemanticDiagnosticCode.TypeDoesNotSupportOperator &&
+                         e.Message.Contains(value: "never missing"));
+    }
+
+    /// <summary>
+    /// The statement after `??` is checked as the statement it is: a `return` value fits the routine, a `break`
+    /// needs a loop.
+    /// </summary>
+    [Fact]
+    public void Analyze_CoalesceLeaving_ChecksTheStatement()
+    {
+        string source = """
+                        routine half(n: S64) -> S64?
+                            return none
+
+                        routine test(n: S64) -> S64
+                            var h = half(n: n) ?? return "zero"
+                            var g = half(n: n) ?? break
+                            return h + g
+                        """;
+
+        AnalysisResult result = AnalyzeSa(source: source);
+
+        Assert.Contains(collection: result.Errors, filter: e => e.Message.Contains(value: "Cannot return a value of type 'Text'"));
+        Assert.Contains(collection: result.Errors, filter: e => e.Message.Contains(value: "only allowed inside a loop"));
+    }
+
+    /// <summary>
+    /// A loop whose only `break` sits after `??` can end, so the line after it runs.
+    /// </summary>
+    [Fact]
+    public void Analyze_CoalesceBreak_LoopCanEnd()
+    {
+        string source = """
+                        routine half(n: S64) -> S64?
+                            return none
+
+                        routine test(n: S64) -> S64
+                            var total: S64 = 0
+                            loop
+                                total += half(n: n) ?? break
+                            return total
+                        """;
+
+        AnalysisResult result = AnalyzeSa(source: source);
+
+        Assert.DoesNotContain(collection: result.Errors, filter: e => e.Code == SemanticDiagnosticCode.UnreachableStatement);
+    }
+
+    /// <summary>
     /// A recovery form of a routine is not a name: `try_parse`, `check_parse` and `lookup_parse` are
     /// ordinary routines even next to a failable `parse!` whose `try`/`check`/`lookup` forms the builder
     /// generates, and calling either never reaches the other.
