@@ -1,9 +1,9 @@
 module Tests/Stdlib/RecoveryChainedComparisonApi
 
 import IO/Console
-# Every operand of a chained comparison is evaluated once, eagerly, left to right, before any comparison: only
-# the comparisons stop at the first false link. So a failure in any operand is a failure point a recovery
-# keyword recovers, the last operand included, even when an earlier link is already false.
+# A chained comparison runs like its links joined with `and`, each operand evaluated at most once: left to right,
+# stopping at the first false link, so an operand after it is never evaluated. A failure in an operand that runs is a
+# failure point a recovery keyword receives, and an operand after a false link cannot fail.
 
 routine noisy(label: Text, value: S32) -> S32
     show(f"  eval {label}")
@@ -20,6 +20,8 @@ routine start()
     show(f"last after a false link: {try 9 < 5 < 10 // zero}")
     show(f"grab last: {check 1 < 5 < 10 // zero}")
     show(f"check middle: {check 1 < 10 // zero < 7}")
+    show(f"and after a false left side: {try zero > 0 and 10 // zero > 1}")
+    show(f"and after a true left side: {try zero == 0 and 10 // zero > 1}")
     show(f"no failure: {try 1 < 10 // 2 < 7}")
     show(f"in a helper: {try in_band(a: 4, b: zero, hi: 9)}")
     show(f"helper ok: {try in_band(a: 8, b: 2, hi: 9)}")

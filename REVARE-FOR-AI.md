@@ -223,10 +223,11 @@ When unsure, consult ground truth in the repo/package:
 10. **Indentation is 4 spaces and blocks are indentation-delimited.** No braces.
 11. **Chained comparisons are one expression**: `0 <= x <= 10` works. A chain goes one way: `<`, `<=`, `==`
     together or `>`, `>=`, `==` together (`a < b > c`, `!=` and `<=>` in a chain are errors). Every
-    operand is evaluated once, eagerly, left to right, before any comparison:
-    `a < b < f()` calls `f` even when `a < b` is false. Only the comparisons stop
-    at the first false link. A failure in any operand is a failure like any
-    other (`try 1 < 5 < 10 // n` recovers the division by zero).
+    chain runs like its links joined with `and`, each operand evaluated at most once:
+    left to right, stopping at the first false link. `a < b < f()` is `a < b and b < f()`
+    with `b` evaluated once, so `f` is not called when `a < b` is false. A failure in an
+    operand that runs is a failure like any other (`try 1 < 5 < 10 // n` receives the
+    division by zero, `try 9 < 5 < 10 // n` is false).
 12. **Printing is `show(...)`** (after `import IO/Console`), not print/println. Reading a line as a value is `ask[T]()`
     (`var n: S64 = ask()`), failing like `line.to[T]()`. A tuple reads the line's words, one item each:
     `var (y, m, d): (S64, S64, S64) = ask()`, `"2024 4 1".to[(S64, S64, S64)]()` (a `Text` item is the word itself;

@@ -1,15 +1,16 @@
 first: none
 middle: none
 last: none
-last after a false link: none
+last after a false link: false
 grab last: You tried to divide by zero, which is not allowed.
 check middle: You tried to divide by zero, which is not allowed.
+and after a false left side: false
+and after a true left side: none
 no failure: true
 in a helper: none
 helper ok: true
 order:
   eval a
   eval b
-  eval c
 result: false
 DONE
