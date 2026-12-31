@@ -52,9 +52,13 @@ routine breach()
 
 ### Sets the exit status the program ends with when `start` returns, 0 (success) until something sets it. The last
 ### call wins: it is one atomic value, so any thread may set it, but a thread still running when `start` returns may
-### or may not get its call in. A crash still exits with its own status (82), whatever was set.
+### or may not get its call in. A crash still exits with its own status (82), whatever was set, and no program sets
+### 82 itself, so a run that ended with 82 crashed.
 ### :param code: The exit status.
+### :throws: May throw {ReservedExitCodeError} when `code` is 82.
 routine set_exit_code(code: S32)
+    if code == 82
+        throw ReservedExitCodeError()
     C::ig_set_exit_code(code)
     return
 

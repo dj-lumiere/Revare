@@ -183,7 +183,8 @@ When unsure, consult ground truth in the repo/package:
    runtime bug (or `danger` code), not a language failure. A run that returns from
    `start` normally exits with 0, or with the status `set_exit_code(code)` (an `S32`,
    in System) set last: one atomic value, so any thread may set it and the last call
-   wins. A crash keeps 82 whatever was set.
+   wins. A crash keeps 82 whatever was set. No program sets 82 itself: `set_exit_code(82)` is RV-S518, and
+   82 computed at run time throws `ReservedExitCodeError`.
 8. **A number takes its type from where it goes; variables do not adapt.**
    A number carries no type of its own: there are no type suffixes (`5_u8`, `10n`, `2.5dn` are RV-G010). It
    conforms to the place it goes (an argument, an assignment, the other side of an operator): `h << 5` and

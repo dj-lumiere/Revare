@@ -1,0 +1,12 @@
+module System
+
+### Represents the crashable raised when a program sets the exit status 82, the status every crash ends the process
+### with.
+crashable ReservedExitCodeError
+    nothing
+
+### Returns the default message for setting the crash's exit status.
+### :returns: The resulting `Text` value.
+@override
+routine ReservedExitCodeError.crash_message() -> Text
+    return "You set the exit status to 82, but 82 is the status every crash ends the program with. Choose another status."
